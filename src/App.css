@@ -104,6 +104,19 @@ body {
   font-size: 11px;
 }
 
+/* Auth */
+
+.auth-page {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 80px 20px;
+}
+
+.auth-loading {
+  padding: 40px;
+  color: #7b8495;
+}
+
 /* Main content */
 
 .main {
