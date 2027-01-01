@@ -4,7 +4,7 @@ Small, self-contained tasks for the daily agent. Pick the **first unchecked** it
 completely (build + lint must pass), then tick it off with the date.
 
 - [x] Fix the app entry: make `src/App.tsx` the real router with the auth guard (`RequireAuth`, `Layout`, `/auth` route), move the current contents of `src/pages/Auth.tsx` into their proper files, fix broken imports and file casing, delete leftover duplicate stubs, and get `npm run build` + `npm run lint` green. (done 2027-01-01)
-- [ ] Implement a real `Auth` page (`src/pages/Auth.tsx`): email + password sign in / sign up with Supabase, loading state, error messages, redirect to `/` when a session exists.
+- [x] Implement a real `Auth` page (`src/pages/Auth.tsx`): email + password sign in / sign up with Supabase, loading state, error messages, redirect to `/` when a session exists. (done 2027-01-01)
 - [ ] Add `.env.example` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`), typed `src/vite-env.d.ts`, and make `src/lib/supabase.ts` fail with a clear, documented error when env vars are missing.
 - [ ] Move the auth guard into `src/components/RequireAuth.tsx` and redirect back to the originally requested route after login.
 - [ ] Add shared domain types in `src/lib/types.ts` (Contact, Company, Lead, Deal, Task) and pure formatting helpers in `src/lib/format.ts` (INR currency, short dates, initials) with `node --test` unit tests.
