@@ -1,13 +1,50 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { supabase } from '../lib/supabase'
 
 type Mode = 'signin' | 'signup'
 
+type RedirectLocationState = {
+  from?: {
+    pathname?: unknown
+    search?: unknown
+    hash?: unknown
+  }
+} | null
+
+/**
+ * Resolve the safe in-app destination after a successful login.
+ *
+ * RequireAuth stores the location the user originally requested in router
+ * history state. That state is treated as untrusted: only same-origin
+ * relative paths that begin with a single "/" are accepted. This blocks
+ * open-redirect tricks such as "//evil.com" and "/\evil.com"; anything
+ * invalid falls back to the dashboard.
+ */
+function getReturnTo(state: unknown): string {
+  const from = (state as RedirectLocationState | null | undefined)?.from
+  const pathname = from?.pathname
+
+  if (
+    typeof pathname === 'string' &&
+    pathname.startsWith('/') &&
+    !pathname.startsWith('//') &&
+    !pathname.startsWith('/\\')
+  ) {
+    const search = typeof from?.search === 'string' ? from.search : ''
+    const hash = typeof from?.hash === 'string' ? from.hash : ''
+    return `${pathname}${search}${hash}`
+  }
+
+  return '/'
+}
+
 function Auth() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const returnTo = getReturnTo(location.state)
   const [mode, setMode] = useState<Mode>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -18,10 +55,10 @@ function Auth() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
-        navigate('/', { replace: true })
+        navigate(returnTo, { replace: true })
       }
     })
-  }, [navigate])
+  }, [navigate, returnTo])
 
   function switchMode(next: Mode) {
     setMode(next)
@@ -47,7 +84,7 @@ function Auth() {
           return
         }
 
-        navigate('/', { replace: true })
+        navigate(returnTo, { replace: true })
       } else {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
@@ -60,7 +97,7 @@ function Auth() {
         }
 
         if (data.session) {
-          navigate('/', { replace: true })
+          navigate(returnTo, { replace: true })
         } else {
           setPassword('')
           setMode('signin')

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 
 import { supabase } from '../lib/supabase'
 
 function RequireAuth() {
+  // Remember where the user was headed so the login page can send them back.
+  const location = useLocation()
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -37,7 +39,11 @@ function RequireAuth() {
     return <p className="auth-loading">Checking authentication...</p>
   }
 
-  return session ? <Outlet /> : <Navigate to="/auth" replace />
+  return session ? (
+    <Outlet />
+  ) : (
+    <Navigate to="/auth" replace state={{ from: location }} />
+  )
 }
 
 export default RequireAuth
